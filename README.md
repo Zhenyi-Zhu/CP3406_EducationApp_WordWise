@@ -1,0 +1,35 @@
+# WordWise
+
+WordWise is an Android vocabulary flashcard app being developed for
+CP3406 Assignment 3.
+
+## Purpose
+
+The app is designed to help university students review English vocabulary
+through flashcards and self-rated recall difficulty.
+
+The design builds on my Assessment 2 research into privacy and
+accessibility in educational mobile apps.
+
+## Current Status
+
+- Created the Android project using Kotlin and Jetpack Compose.
+- Successfully built and ran the starter app.
+- App features are not yet implemented.
+
+## Planned Features
+
+- Home, Review, Statistics and Settings screens.
+- Online dictionary lookup and local storage using Room.
+- Offline review of saved vocabulary.
+- Again, Hard, Good and Easy recall ratings.
+- Review scheduling and learning statistics.
+- Accessible controls and a TalkBack-compatible review flow.
+- Local learning records without accounts, advertising or analytics SDKs.
+
+## Development Log
+
+### 19 November 2026
+- Created the GitHub repository and Android Studio project.
+- Verified that the starter app builds and runs.
+- Documented the initial scope and design goals.
