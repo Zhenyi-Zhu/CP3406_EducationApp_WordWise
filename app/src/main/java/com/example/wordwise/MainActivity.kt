@@ -12,6 +12,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.wordwise.ui.theme.WordWiseTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,9 +29,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             WordWiseTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                    VocabularyCard(modifier = Modifier.padding(innerPadding)
                     )
                 }
             }
@@ -31,17 +38,35 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
+fun VocabularyCard(modifier: Modifier = Modifier) {
+    val (revealed, setRevealed) = rememberSaveable { mutableStateOf(false) }
+
+    Column(
         modifier = modifier
-    )
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("WordWise", style = MaterialTheme.typography.titleMedium)
+        Text("resilient", style = MaterialTheme.typography.headlineLarge)
+
+        if (revealed) {
+            Text("Able to recover after difficulties.")
+        } else {
+            Text("Can you recall the meaning of this word?")
+        }
+
+        Button(onClick = { setRevealed(!revealed) }) {
+            Text(if (revealed) "Hide definition" else "Show definition")
+        }
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun VocabularyCardPreview() {
     WordWiseTheme {
-        Greeting("Android")
+        VocabularyCard()
     }
 }

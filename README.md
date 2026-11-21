@@ -15,7 +15,7 @@ accessibility in educational mobile apps.
 
 - Created the Android project using Kotlin and Jetpack Compose.
 - Successfully built and ran the starter app.
-- App features are not yet implemented.
+- Added the first vocabulary flashcard. Learners can reveal and hide the definition of “resilient”.
 
 ## Planned Features
 
