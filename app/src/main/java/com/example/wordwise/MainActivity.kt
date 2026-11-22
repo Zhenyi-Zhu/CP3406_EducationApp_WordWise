@@ -38,8 +38,13 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun VocabularyCard(modifier: Modifier = Modifier) {
-    val (revealed, setRevealed) = rememberSaveable { mutableStateOf(false) }
+fun VocabularyCard(
+    modifier: Modifier = Modifier,
+    word: String = "resilient",
+    definition: String = "Able to recover after difficulties."
+) {
+
+    val (revealed, setRevealed) = rememberSaveable(word) { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -49,10 +54,10 @@ fun VocabularyCard(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("WordWise", style = MaterialTheme.typography.titleMedium)
-        Text("resilient", style = MaterialTheme.typography.headlineLarge)
+        Text(word, style = MaterialTheme.typography.headlineLarge)
 
         if (revealed) {
-            Text("Able to recover after difficulties.")
+            Text(definition)
         } else {
             Text("Can you recall the meaning of this word?")
         }
