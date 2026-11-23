@@ -22,6 +22,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.dp
 
+private data class VocabularyWord(val word: String, val definition: String)
+
+private val starterWords = listOf(
+    VocabularyWord("resilient", "Able to recover after difficulties."),
+    VocabularyWord("adapt", "To adjust to a change.")
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,8 +47,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun VocabularyCard(
     modifier: Modifier = Modifier,
-    word: String = "resilient",
-    definition: String = "Able to recover after difficulties."
+    word: String = starterWords.first().word,
+    definition: String = starterWords.first().definition
 ) {
 
     val (revealed, setRevealed) = rememberSaveable(word) { mutableStateOf(false) }
