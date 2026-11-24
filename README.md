@@ -33,3 +33,8 @@ accessibility in educational mobile apps.
 - Created the GitHub repository and Android Studio project.
 - Verified that the starter app builds and runs.
 - Documented the initial scope and design goals.
+
+### 23 November 2026
+- Added `resilient` and `adapt` to the local vocabulary list.
+- Added a Compose UI test for showing and hiding a flashcard definition.
+- Verified that the test passes on the Android emulator.
