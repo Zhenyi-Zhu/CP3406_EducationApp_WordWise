@@ -36,8 +36,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             WordWiseTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    VocabularyCard(modifier = Modifier.padding(innerPadding)
-                    )
+                    PracticeScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -45,10 +44,24 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+private fun PracticeScreen(modifier: Modifier = Modifier) {
+    val (index, setIndex) = rememberSaveable { mutableStateOf(0) }
+    val currentWord = starterWords[index]
+
+    VocabularyCard(
+        modifier = modifier,
+        word = currentWord.word,
+        definition = currentWord.definition,
+        onNextWord = { setIndex((index + 1) % starterWords.size) }
+    )
+}
+
+@Composable
 fun VocabularyCard(
     modifier: Modifier = Modifier,
-    word: String = starterWords.first().word,
-    definition: String = starterWords.first().definition
+    word: String,
+    definition: String,
+    onNextWord: () -> Unit
 ) {
 
     val (revealed, setRevealed) = rememberSaveable(word) { mutableStateOf(false) }
@@ -72,6 +85,9 @@ fun VocabularyCard(
         Button(onClick = { setRevealed(!revealed) }) {
             Text(if (revealed) "Hide definition" else "Show definition")
         }
+        Button(onClick = onNextWord) {
+            Text("Next word")
+        }
     }
 }
 
@@ -79,6 +95,6 @@ fun VocabularyCard(
 @Composable
 fun VocabularyCardPreview() {
     WordWiseTheme {
-        VocabularyCard()
+        PracticeScreen()
     }
 }
