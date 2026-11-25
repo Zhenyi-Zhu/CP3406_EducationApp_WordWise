@@ -21,6 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 
 private data class VocabularyWord(val word: String, val definition: String)
 
@@ -36,9 +39,63 @@ class MainActivity : ComponentActivity() {
         setContent {
             WordWiseTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    PracticeScreen(modifier = Modifier.padding(innerPadding))
+                    WordWiseApp(modifier = Modifier.padding(innerPadding))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun WordWiseApp(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "home",
+        modifier = modifier
+    ) {
+        composable("home") {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text("WordWise", style = MaterialTheme.typography.headlineLarge)
+                Text("Recall each word before revealing its definition.")
+
+                Button(onClick = { navController.navigate("practice") }) {
+                    Text("Start practice")
+                }
+                Button(onClick = { navController.navigate("statistics") }) {
+                    Text("Statistics")
+                }
+                Button(onClick = { navController.navigate("settings") }) {
+                    Text("Settings")
+                }
+            }
+        }
+
+        composable("practice") {
+            PracticeScreen()
+        }
+
+        composable("statistics") {
+            Text(
+                text = "Statistics",
+                modifier = Modifier.padding(24.dp),
+                style = MaterialTheme.typography.headlineLarge
+            )
+        }
+
+        composable("settings") {
+            Text(
+                text = "Settings",
+                modifier = Modifier.padding(24.dp),
+                style = MaterialTheme.typography.headlineLarge
+            )
         }
     }
 }

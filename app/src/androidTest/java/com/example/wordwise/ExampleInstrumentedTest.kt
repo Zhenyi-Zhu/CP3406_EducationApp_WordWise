@@ -33,6 +33,8 @@ class ExampleInstrumentedTest {
     fun definitionCanBeShownAndHidden() {
         val definition = composeRule.onNodeWithText("Able to recover after difficulties.")
 
+        composeRule.onNodeWithText("Start practice").performClick()
+
         composeRule.onNodeWithText("resilient").assertIsDisplayed()
         definition.assertDoesNotExist()
 
