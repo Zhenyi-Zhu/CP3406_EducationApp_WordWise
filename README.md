@@ -29,12 +29,21 @@ accessibility in educational mobile apps.
 
 ## Development Log
 
-### 19 November 2026
+### 19-23 November 2026
 - Created the GitHub repository and Android Studio project.
 - Verified that the starter app builds and runs.
 - Documented the initial scope and design goals.
 
-### 23 November 2026
+### 23-24 November 2026
 - Added `resilient` and `adapt` to the local vocabulary list.
 - Added a Compose UI test for showing and hiding a flashcard definition.
 - Verified that the test passes on the Android emulator.
+- 
+### 25 November 2026
+- Added a Next word button to cycle between `resilient` and `adapt`. Each new card starts with its definition hidden.
+- Added navigation from Home to Practice, Statistics and Settings. The Statistics and Settings screens currently show their titles.
+- Updated the flashcard UI test to start from Home. Both instrumented tests passed on the Android emulator.
+
+
+
+
