@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.ViewModelProvider
 
 private data class VocabularyWord(val word: String, val definition: String)
 
@@ -36,10 +38,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val reviewModel = ViewModelProvider(this)[ReviewViewModel::class.java]
         setContent {
             WordWiseTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    WordWiseApp(modifier = Modifier.padding(innerPadding))
+                    WordWiseApp(
+                        reviewModel = reviewModel,
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
             }
         }
@@ -47,7 +53,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun WordWiseApp(modifier: Modifier = Modifier) {
+private fun WordWiseApp(
+    reviewModel: ReviewViewModel,
+    modifier: Modifier = Modifier
+) {
     val navController = rememberNavController()
 
     NavHost(
@@ -79,15 +88,19 @@ private fun WordWiseApp(modifier: Modifier = Modifier) {
         }
 
         composable("practice") {
-            PracticeScreen()
+            PracticeScreen(reviewModel)
         }
 
         composable("statistics") {
-            Text(
-                text = "Statistics",
+            val count = reviewModel.reviewCount.collectAsState(initial = null).value
+
+            Column(
                 modifier = Modifier.padding(24.dp),
-                style = MaterialTheme.typography.headlineLarge
-            )
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text("Statistics", style = MaterialTheme.typography.headlineLarge)
+                Text(count?.let { "Total reviews: $it" } ?: "Loading reviews…")
+            }
         }
 
         composable("settings") {
@@ -101,15 +114,21 @@ private fun WordWiseApp(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PracticeScreen(modifier: Modifier = Modifier) {
-    val (index, setIndex) = rememberSaveable { mutableStateOf(0) }
+private fun PracticeScreen(reviewModel: ReviewViewModel) {
+    val index = reviewModel.wordIndex.collectAsState().value
     val currentWord = starterWords[index]
 
     VocabularyCard(
-        modifier = modifier,
         word = currentWord.word,
         definition = currentWord.definition,
-        onNextWord = { setIndex((index + 1) % starterWords.size) }
+        isSaving = reviewModel.isSaving,
+        saveError = reviewModel.saveError,
+        onRate = { rating ->
+            reviewModel.rateWord(index, currentWord.word, rating, starterWords.size)
+        },
+        onNextWord = {
+            reviewModel.skipWord(index, starterWords.size)
+        }
     )
 }
 
@@ -118,6 +137,9 @@ fun VocabularyCard(
     modifier: Modifier = Modifier,
     word: String,
     definition: String,
+    isSaving: Boolean,
+    saveError: String?,
+    onRate: (RecallRating) -> Unit,
     onNextWord: () -> Unit
 ) {
 
@@ -139,10 +161,31 @@ fun VocabularyCard(
             Text("Can you recall the meaning of this word?")
         }
 
-        Button(onClick = { setRevealed(!revealed) }) {
+        Button(
+            onClick = { setRevealed(!revealed) },
+            enabled = !isSaving
+        ) {
             Text(if (revealed) "Hide definition" else "Show definition")
         }
-        Button(onClick = onNextWord) {
+
+        if (revealed) {
+            Text("How well did you remember this word?")
+
+            RecallRating.entries.forEach { rating ->
+                Button(
+                    onClick = { onRate(rating) },
+                    enabled = !isSaving
+                ) {
+                    Text(rating.name)
+                }
+            }
+        }
+
+        if (saveError != null) {
+            Text(saveError, color = MaterialTheme.colorScheme.error)
+        }
+
+        Button(onClick = onNextWord, enabled = !isSaving) {
             Text("Next word")
         }
     }
@@ -152,6 +195,13 @@ fun VocabularyCard(
 @Composable
 fun VocabularyCardPreview() {
     WordWiseTheme {
-        PracticeScreen()
+        VocabularyCard(
+            word = "resilient",
+            definition = "Able to recover after difficulties.",
+            isSaving = false,
+            saveError = null,
+            onRate = {},
+            onNextWord = {}
+        )
     }
 }

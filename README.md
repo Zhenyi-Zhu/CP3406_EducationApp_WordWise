@@ -38,12 +38,17 @@ accessibility in educational mobile apps.
 - Added `resilient` and `adapt` to the local vocabulary list.
 - Added a Compose UI test for showing and hiding a flashcard definition.
 - Verified that the test passes on the Android emulator.
-- 
+
 ### 25 November 2026
 - Added a Next word button to cycle between `resilient` and `adapt`. Each new card starts with its definition hidden.
 - Added navigation from Home to Practice, Statistics and Settings. The Statistics and Settings screens currently show their titles.
 - Updated the flashcard UI test to start from Home. Both instrumented tests passed on the Android emulator.
 
+### 26 November 2026
+- Added four recall ratings: Again, Hard, Good and Easy. Choosing a rating saves the review in Room and advances to the next word.
+- Updated Statistics to show the total number of saved reviews.
+- Verified on the emulator that rating a word increases the count by one, skipping a word leaves it unchanged, and the count persists after restarting the app.
+- Ran both existing instrumented tests. Both passed.
 
 
 
