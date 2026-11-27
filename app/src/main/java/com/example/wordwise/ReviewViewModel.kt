@@ -20,8 +20,9 @@ class ReviewViewModel(
         application,
         ReviewDatabase::class.java,
         "wordwise.db"
-    ).build()
-
+    )
+        .addMigrations(MIGRATION_1_2)
+        .build()
     private val reviewDao = database.reviewDao()
 
     val reviewCount = reviewDao.observeReviewCount()
