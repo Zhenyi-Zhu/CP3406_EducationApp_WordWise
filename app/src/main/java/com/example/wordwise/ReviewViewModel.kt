@@ -10,6 +10,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import kotlinx.coroutines.launch
+import android.content.Context
+import androidx.core.content.edit
 
 class ReviewViewModel(
     application: Application,
@@ -24,6 +26,25 @@ class ReviewViewModel(
         .addMigrations(MIGRATION_1_2)
         .build()
     private val reviewDao = database.reviewDao()
+
+    private val preferences = application.getSharedPreferences(
+        "wordwise_settings",
+        Context.MODE_PRIVATE
+    )
+
+    var onlineLookupEnabled by mutableStateOf(
+        preferences.getBoolean("online_lookup", false)
+    )
+        private set
+
+    val vocabulary = VocabularyRepository(database.dictionaryWordDao()) {
+        preferences.getBoolean("online_lookup", false)
+    }
+
+    fun setOnlineLookup(enabled: Boolean) {
+        preferences.edit { putBoolean("online_lookup", enabled) }
+        onlineLookupEnabled = enabled
+    }
 
     val reviewCount = reviewDao.observeReviewCount()
     val wordIndex = savedState.getStateFlow("wordIndex", 0)

@@ -26,6 +26,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.io.IOException
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 private data class VocabularyWord(val word: String, val definition: String)
 
@@ -78,6 +89,9 @@ private fun WordWiseApp(
                 Button(onClick = { navController.navigate("practice") }) {
                     Text("Start practice")
                 }
+                Button(onClick = { navController.navigate("lookup") }) {
+                    Text("Look up a word")
+                }
                 Button(onClick = { navController.navigate("statistics") }) {
                     Text("Statistics")
                 }
@@ -103,20 +117,153 @@ private fun WordWiseApp(
             }
         }
 
+        composable("lookup") {
+            LookupScreen(reviewModel.vocabulary)
+        }
+
         composable("settings") {
-            Text(
-                text = "Settings",
-                modifier = Modifier.padding(24.dp),
-                style = MaterialTheme.typography.headlineLarge
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text("Settings", style = MaterialTheme.typography.headlineLarge)
+                Text("Online dictionary lookup", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Allow WordWise to send the word you enter to Free Dictionary API " +
+                            "when it is not saved on this device. Saved words work offline."
+                )
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface
+                ) {
+                    Switch(
+                        checked = reviewModel.onlineLookupEnabled,
+                        onCheckedChange = reviewModel::setOnlineLookup,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Allow online dictionary lookup"
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LookupScreen(repository: VocabularyRepository) {
+    var input by rememberSaveable { mutableStateOf("") }
+    var result by remember { mutableStateOf<DictionaryWord?>(null) }
+    var message by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Look up a word", style = MaterialTheme.typography.headlineLarge)
+
+        OutlinedTextField(
+            value = input,
+            onValueChange = {
+                input = it
+                result = null
+                message = ""
+            },
+            label = { Text("English word") },
+            singleLine = true,
+            enabled = !busy
+        )
+
+        Button(
+            enabled = input.isNotBlank() && !busy,
+            onClick = {
+                if (!busy) {
+                    busy = true
+                    result = null
+                    message = "Looking up word…"
+                    scope.launch {
+                        try {
+                            result = repository.lookup(input)
+                            message = ""
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: IllegalArgumentException) {
+                            message = error.message ?: "Enter one English word."
+                        } catch (error: IllegalStateException) {
+                            message = error.message ?: "Lookup is unavailable."
+                        } catch (error: NoSuchElementException) {
+                            message = error.message ?: "Word not found."
+                        } catch (_: IOException) {
+                            message = "Could not reach the dictionary. Check your connection."
+                        } catch (_: org.json.JSONException) {
+                            message = "The dictionary returned an unreadable response."
+                        } catch (_: android.database.sqlite.SQLiteException) {
+                            message = "Could not read or save this word on the device."
+                        } finally {
+                            busy = false
+                        }
+                    }
+                }
+            }
+        ) {
+            Text("Search")
+        }
+
+        if (message.isNotEmpty()) Text(message)
+
+        result?.let { entry ->
+            Text(entry.word, style = MaterialTheme.typography.headlineMedium)
+            Text(entry.definition)
+            Text("Source: Free Dictionary API", style = MaterialTheme.typography.bodySmall)
+
+            Button(
+                enabled = !busy && !entry.inPractice,
+                onClick = {
+                    if (!busy) {
+                        busy = true
+                        scope.launch {
+                            try {
+                                repository.addToPractice(entry.word)
+                                result = entry.copy(inPractice = true)
+                                message = ""
+                            } catch (_: android.database.sqlite.SQLiteException) {
+                                message = "Could not add this word. Please try again."
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }
+                }
+            ) {
+                Text(if (entry.inPractice) "Added to practice" else "Add to practice")
+            }
         }
     }
 }
 
 @Composable
 private fun PracticeScreen(reviewModel: ReviewViewModel) {
+    val savedWords = reviewModel.vocabulary.practiceWords
+        .collectAsState(initial = null).value
+
+    if (savedWords == null) {
+        Text("Loading words…", modifier = Modifier.padding(24.dp))
+        return
+    }
+
+    val words = remember(savedWords) {
+        (starterWords + savedWords.map { VocabularyWord(it.word, it.definition) })
+            .distinctBy { it.word }
+    }
+
     val index = reviewModel.wordIndex.collectAsState().value
-    val currentWord = starterWords[index]
+    val currentWord = words[index % words.size]
 
     VocabularyCard(
         word = currentWord.word,
@@ -124,10 +271,10 @@ private fun PracticeScreen(reviewModel: ReviewViewModel) {
         isSaving = reviewModel.isSaving,
         saveError = reviewModel.saveError,
         onRate = { rating ->
-            reviewModel.rateWord(index, currentWord.word, rating, starterWords.size)
+            reviewModel.rateWord(index, currentWord.word, rating, words.size)
         },
         onNextWord = {
-            reviewModel.skipWord(index, starterWords.size)
+            reviewModel.skipWord(index, words.size)
         }
     )
 }

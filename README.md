@@ -50,5 +50,9 @@ accessibility in educational mobile apps.
 - Verified on the emulator that rating a word increases the count by one, skipping a word leaves it unchanged, and the count persists after restarting the app.
 - Ran both existing instrumented tests. Both passed.
 
-
+### 27 November 2026
+- Added a Room migration to store dictionary entries alongside existing review records.
+- Added an opt-in setting for online dictionary lookup. WordWise checks the local cache before contacting Free Dictionary API.
+- Looked up `evaluate`, added it to practice, and verified that its definition was available in airplane mode.
+- Ran both existing instrumented tests on the emulator. Both passed.
 
