@@ -57,7 +57,9 @@ accessibility in educational mobile apps.
 - Ran both existing instrumented tests on the emulator. Both passed.
 
 ### 28 November 2026
-- Updated Statistics to list words whose latest recall rating is Again or Hard.
-- Added targeted practice from Statistics so learners can select a difficult word and rate it again.
-- Added a Room test to check that rating a word Good or Easy removes it from the difficult-word list while preserving its review history.
-- Ran all three instrumented tests on the Android emulator. All three passed.
+- Added targeted practice from Statistics. Words rated `Again` or `Hard` appear in the difficult-word list and can be reviewed directly.
+- Redesigned the practice flashcard and arranged the four recall ratings in two rows. The `Next word` action is separate from the rating buttons.
+- Updated Statistics to show total reviews and the number of difficult words side by side.
+- Added a Room test to verify that each word's latest rating determines whether it appears in the difficult-word list while all ratings count towards total reviews.
+- Added a Compose UI test that rates a word `Hard`, opens it from Statistics, and rates it `Good`. It checks that the word leaves the list and both reviews are counted.
+- Ran all four instrumented tests on the Android emulator. All four passed.
