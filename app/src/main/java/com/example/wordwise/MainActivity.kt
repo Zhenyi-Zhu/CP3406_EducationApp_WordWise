@@ -122,17 +122,39 @@ private fun WordWiseApp(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text("Statistics", style = MaterialTheme.typography.headlineLarge)
-                Text(count?.let { "Total reviews: $it" } ?: "Loading reviews…")
 
-                Text("Difficult words", style = MaterialTheme.typography.titleMedium)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    StatCard("Total reviews", count, Modifier.weight(1f))
+                    StatCard("Difficult words", difficultWords?.size, Modifier.weight(1f))
+                }
+
+                Text("Words to practise", style = MaterialTheme.typography.titleLarge)
 
                 when {
-                    difficultWords == null -> Text("Loading difficult words…")
-                    difficultWords.isEmpty() -> Text("No words to practise again yet.")
+                    difficultWords == null -> Text("Loading words…")
+
+                    difficultWords.isEmpty() -> {
+                        Text("Words you rate Again or Hard will appear here.")
+                        Button(
+                            onClick = {
+                                navController.navigate("practice") {
+                                    launchSingleTop = true
+                                }
+                            }
+                        ) {
+                            Text("Start practice")
+                        }
+                    }
+
                     else -> {
-                        Text("Words rated Again or Hard: ${difficultWords.size}")
+                        Text("You rated these words Again or Hard on your last review.")
+
                         difficultWords.forEach { word ->
-                            Button(
+                            OutlinedButton(
+                                modifier = Modifier.fillMaxWidth(),
                                 enabled = !reviewModel.isSaving,
                                 onClick = {
                                     reviewModel.selectDifficultWord(word)
@@ -221,6 +243,29 @@ private fun WordWiseApp(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StatCard(
+    label: String,
+    value: Int?,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = value?.toString() ?: "…",
+                style = MaterialTheme.typography.headlineLarge
+            )
         }
     }
 }
