@@ -32,6 +32,21 @@ interface ReviewDao {
 
     @Query("SELECT COUNT(*) FROM review_records")
     fun observeReviewCount(): Flow<Int>
+
+    @Query(
+        """
+        SELECT word
+        FROM review_records
+        WHERE id IN (
+            SELECT MAX(id)
+            FROM review_records
+            GROUP BY word
+        )
+        AND rating IN ('Again', 'Hard')
+        ORDER BY word
+        """
+    )
+    fun observeDifficultWords(): Flow<List<String>>
 }
 
 @Entity(tableName = "dictionary_words")

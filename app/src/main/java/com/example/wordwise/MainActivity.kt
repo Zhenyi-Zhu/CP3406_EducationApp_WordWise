@@ -107,13 +107,30 @@ private fun WordWiseApp(
 
         composable("statistics") {
             val count = reviewModel.reviewCount.collectAsState(initial = null).value
+            val difficultWords = reviewModel.difficultWords.collectAsState(initial = null).value
 
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text("Statistics", style = MaterialTheme.typography.headlineLarge)
                 Text(count?.let { "Total reviews: $it" } ?: "Loading reviews…")
+
+                Text("Difficult words", style = MaterialTheme.typography.titleMedium)
+
+                when {
+                    difficultWords == null -> Text("Loading difficult words…")
+                    difficultWords.isEmpty() -> Text("No words to practise again yet.")
+                    else -> {
+                        Text("Words rated Again or Hard: ${difficultWords.size}")
+                        difficultWords.forEach { word ->
+                            Text(word)
+                        }
+                    }
+                }
             }
         }
 

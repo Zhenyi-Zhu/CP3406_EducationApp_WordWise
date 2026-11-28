@@ -47,6 +47,7 @@ class ReviewViewModel(
     }
 
     val reviewCount = reviewDao.observeReviewCount()
+    val difficultWords = reviewDao.observeDifficultWords()
     val wordIndex = savedState.getStateFlow("wordIndex", 0)
 
     var isSaving by mutableStateOf(false)
