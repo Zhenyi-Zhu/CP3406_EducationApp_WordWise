@@ -56,3 +56,8 @@ accessibility in educational mobile apps.
 - Looked up `evaluate`, added it to practice, and verified that its definition was available in airplane mode.
 - Ran both existing instrumented tests on the emulator. Both passed.
 
+### 28 November 2026
+- Updated Statistics to list words whose latest recall rating is Again or Hard.
+- Added targeted practice from Statistics so learners can select a difficult word and rate it again.
+- Added a Room test to check that rating a word Good or Easy removes it from the difficult-word list while preserving its review history.
+- Ran all three instrumented tests on the Android emulator. All three passed.
