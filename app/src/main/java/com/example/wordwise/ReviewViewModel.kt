@@ -62,20 +62,49 @@ class ReviewViewModel(
         advance(currentIndex, wordCount)
     }
 
+    val selectedDifficultWord =
+        savedState.getStateFlow<String?>("selectedDifficultWord", null)
+
+    fun selectDifficultWord(word: String) {
+        if (isSaving) return
+        saveError = null
+        savedState["selectedDifficultWord"] = word
+    }
+
+    fun rateDifficultWord(word: String, rating: RecallRating) {
+        if (selectedDifficultWord.value != word) return
+
+        saveRating(word, rating) {
+            savedState.set<String?>("selectedDifficultWord", null)
+        }
+    }
+
     fun rateWord(
         currentIndex: Int,
         word: String,
         rating: RecallRating,
         wordCount: Int
     ) {
-        if (isSaving || currentIndex != wordIndex.value) return
+        if (currentIndex != wordIndex.value) return
+
+        saveRating(word, rating) {
+            advance(currentIndex, wordCount)
+        }
+    }
+
+    private fun saveRating(
+        word: String,
+        rating: RecallRating,
+        onSaved: () -> Unit
+    ) {
+        if (isSaving) return
         isSaving = true
         saveError = null
 
         viewModelScope.launch {
             try {
                 reviewDao.insert(ReviewRecord(word = word, rating = rating))
-                advance(currentIndex, wordCount)
+                onSaved()
             } catch (_: SQLiteException) {
                 saveError = "Could not save your rating. Please try again."
             } finally {

@@ -127,9 +127,61 @@ private fun WordWiseApp(
                     else -> {
                         Text("Words rated Again or Hard: ${difficultWords.size}")
                         difficultWords.forEach { word ->
-                            Text(word)
+                            Button(
+                                enabled = !reviewModel.isSaving,
+                                onClick = {
+                                    reviewModel.selectDifficultWord(word)
+                                    navController.navigate("difficultPractice") {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            ) {
+                                Text("Practise $word")
+                            }
                         }
                     }
+                }
+            }
+        }
+
+        composable("difficultPractice") {
+            val selectedWord = reviewModel.selectedDifficultWord.collectAsState().value
+            val savedWords = reviewModel.vocabulary.practiceWords
+                .collectAsState(initial = null).value
+
+            if (selectedWord == null) {
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    navController.popBackStack()
+                }
+            } else if (savedWords == null) {
+                Text("Loading word…", modifier = Modifier.padding(24.dp))
+            } else {
+                val definition = starterWords
+                    .firstOrNull { it.word == selectedWord }?.definition
+                    ?: savedWords.firstOrNull { it.word == selectedWord }?.definition
+
+                if (definition == null) {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Text("This word is no longer available to practise.")
+                        Button(onClick = { navController.popBackStack() }) {
+                            Text("Back to statistics")
+                        }
+                    }
+                } else {
+                    VocabularyCard(
+                        word = selectedWord,
+                        definition = definition,
+                        isSaving = reviewModel.isSaving,
+                        saveError = reviewModel.saveError,
+                        onRate = { rating ->
+                            reviewModel.rateDifficultWord(selectedWord, rating)
+                        },
+                        onNextWord = { navController.popBackStack() },
+                        nextButtonText = "Back to statistics"
+                    )
                 }
             }
         }
@@ -304,9 +356,9 @@ fun VocabularyCard(
     isSaving: Boolean,
     saveError: String?,
     onRate: (RecallRating) -> Unit,
-    onNextWord: () -> Unit
+    onNextWord: () -> Unit,
+    nextButtonText: String = "Next word"
 ) {
-
     val (revealed, setRevealed) = rememberSaveable(word) { mutableStateOf(false) }
 
     Column(
@@ -350,7 +402,7 @@ fun VocabularyCard(
         }
 
         Button(onClick = onNextWord, enabled = !isSaving) {
-            Text("Next word")
+            Text(nextButtonText)
         }
     }
 }
