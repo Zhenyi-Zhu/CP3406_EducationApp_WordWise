@@ -37,6 +37,11 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 
 private data class VocabularyWord(val word: String, val definition: String)
 
@@ -359,7 +364,7 @@ fun VocabularyCard(
     onNextWord: () -> Unit,
     nextButtonText: String = "Next word"
 ) {
-    val (revealed, setRevealed) = rememberSaveable(word) { mutableStateOf(false) }
+    var revealed by rememberSaveable(word) { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -368,31 +373,59 @@ fun VocabularyCard(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("WordWise", style = MaterialTheme.typography.titleMedium)
-        Text(word, style = MaterialTheme.typography.headlineLarge)
+        Text(
+            text = "Vocabulary practice",
+            style = MaterialTheme.typography.titleLarge
+        )
 
-        if (revealed) {
-            Text(definition)
-        } else {
-            Text("Can you recall the meaning of this word?")
-        }
-
-        Button(
-            onClick = { setRevealed(!revealed) },
-            enabled = !isSaving
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
         ) {
-            Text(if (revealed) "Hide definition" else "Show definition")
-        }
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = word,
+                    style = MaterialTheme.typography.headlineLarge
+                )
 
-        if (revealed) {
-            Text("How well did you remember this word?")
+                Text(
+                    text = if (revealed) definition
+                    else "Can you recall the meaning of this word?",
+                    style = MaterialTheme.typography.bodyLarge
+                )
 
-            RecallRating.entries.forEach { rating ->
                 Button(
-                    onClick = { onRate(rating) },
+                    onClick = { revealed = !revealed },
                     enabled = !isSaving
                 ) {
-                    Text(rating.name)
+                    Text(if (revealed) "Hide definition" else "Show definition")
+                }
+            }
+        }
+
+        if (revealed) {
+            Text(
+                text = "How well did you remember this word?",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            RecallRating.entries.chunked(2).forEach { rowRatings ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    rowRatings.forEach { rating ->
+                        OutlinedButton(
+                            onClick = { onRate(rating) },
+                            enabled = !isSaving,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(rating.name)
+                        }
+                    }
                 }
             }
         }
@@ -401,7 +434,7 @@ fun VocabularyCard(
             Text(saveError, color = MaterialTheme.colorScheme.error)
         }
 
-        Button(onClick = onNextWord, enabled = !isSaving) {
+        TextButton(onClick = onNextWord, enabled = !isSaving) {
             Text(nextButtonText)
         }
     }
