@@ -1,31 +1,39 @@
 # WordWise
 
-WordWise is an Android vocabulary flashcard app being developed for
-CP3406 Assignment 3.
+WordWise is an Android vocabulary flashcard app for university students. Students can test their recall, look up unfamiliar English words, and revisit words they found difficult.
 
-## Purpose
+## How to use WordWise
 
-The app is designed to help university students review English vocabulary
-through flashcards and self-rated recall difficulty.
+1. From **Home**, choose **Start practice**. Try to recall the word, then tap **Show definition** to check your answer.
+2. Rate your recall as **Again**, **Hard**, **Good**, or **Easy**. Each rating counts as one review. Choose **Next word** to skip a card without recording a rating.
+3. Open **Statistics** to see your total reviews and difficult words. Tap a word to practise it again. If its latest rating is **Good** or **Easy**, it leaves the difficult-word list. Its earlier reviews still count towards your total.
+4. To expand your vocabulary, choose **Look up a word**. When you find a definition you want to study, tap **Add to practice**. The saved word is then available for offline practice.
 
-The design builds on my Assessment 2 research into privacy and
-accessibility in educational mobile apps.
+## Online lookup and privacy
 
-## Current Status
+Online lookup is off by default. WordWise checks its local dictionary cache first. If a word is missing, the learner can enable online lookup in **Settings**. With that setting enabled, WordWise sends the requested word to the [Free Dictionary API](https://dictionaryapi.dev/) and caches the returned definition.
 
-- Created the Android project using Kotlin and Jetpack Compose.
-- Successfully built and ran the starter app.
-- Added the first vocabulary flashcard. Learners can reveal and hide the definition of “resilient”.
+A dictionary search and a decision to practise a word are separate actions. Looking up a word caches its definition. Tapping **Add to practice** adds it to the learner's flashcards. Recall ratings and review history are stored locally in Room. No account is required.
 
-## Planned Features
+## Implementation
 
-- Home, Review, Statistics and Settings screens.
-- Online dictionary lookup and local storage using Room.
-- Offline review of saved vocabulary.
-- Again, Hard, Good and Easy recall ratings.
-- Review scheduling and learning statistics.
-- Accessible controls and a TalkBack-compatible review flow.
-- Local learning records without accounts, advertising or analytics SDKs.
+- **Interface and navigation.** Kotlin, Jetpack Compose and Material 3 provide the screens and flashcards. Navigation Compose connects Home, Practice, Statistics, Settings and word lookup.
+- **Review data.** `ReviewViewModel` saves ratings and manages practice progress. Room stores each review separately. Statistics uses the latest saved rating for each word to build the difficult-word list.
+- **Dictionary data.** `VocabularyRepository` checks Room before making an online request. A Room migration added dictionary storage while preserving existing review records.
+
+## Running and testing
+
+Open the project in Android Studio, allow Gradle to sync, select an emulator or Android device running Android 8.0 (API 26) or later, and run the `app` configuration.
+
+To run the instrumented tests from the project root on Windows, start the emulator and run:
+
+```powershell
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+All four instrumented tests passed on the Medium Phone emulator. They cover the app package, showing and hiding a definition, selecting difficult words from review records, and updating Statistics after a targeted review.
+
+Manual checks on the same emulator covered larger text, TalkBack and offline practice after restarting the app. With the font size increased by two steps, the definition of `evaluate` wrapped onto two lines and all four rating buttons remained readable. With Wi-Fi and mobile data turned off, the saved definition was still available after force-stopping and reopening WordWise.
 
 ## Development Log
 
