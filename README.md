@@ -63,3 +63,8 @@ accessibility in educational mobile apps.
 - Added a Room test to verify that each word's latest rating determines whether it appears in the difficult-word list while all ratings count towards total reviews.
 - Added a Compose UI test that rates a word `Hard`, opens it from Statistics, and rates it `Good`. It checks that the word leaves the list and both reviews are counted.
 - Ran all four instrumented tests on the Android emulator. All four passed.
+
+### 29 November 2026
+- Increased the emulator font size by two steps and checked `resilient`, `adapt`, and `evaluate`. All three words and their definitions were fully visible. The definition of `evaluate` wrapped onto two lines, all four rating labels remained readable, and `Next word` was visible without scrolling.
+- Completed the vocabulary review flow with TalkBack enabled on the Medium Phone emulator.
+- Enabled airplane mode, turned off Wi-Fi and mobile data, and force-stopped WordWise. After reopening the app, I reached `evaluate` after two taps on `Next word` and revealed its saved definition offline.
